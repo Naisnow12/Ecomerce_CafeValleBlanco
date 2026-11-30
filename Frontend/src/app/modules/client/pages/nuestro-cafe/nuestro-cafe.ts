@@ -1,9 +1,9 @@
-import { Component, OnInit, inject, signal, ChangeDetectorRef } from '@angular/core';
-import { CommonModule, DecimalPipe } from '@angular/common';
+import { Component, OnInit, inject, signal, ChangeDetectorRef, PLATFORM_ID } from '@angular/core';
+import { CommonModule, DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Product } from '../../../../core/models/product.interface';
-import { ProductService } from '../../../../core/services/product.service';
-import { CarritoService } from '../../../../core/services/carrito.service';
+import { ProductService } from '../../../../core/services/product-service';
+import { CarritoService } from '../../../../core/services/carrito-service';
 import { AuthService } from '../../../../core/services/auth-service';
 import { APP_CONFIG } from '../../../../core/constants/app-config';
 
@@ -20,6 +20,7 @@ export class NuestroCafe implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly platformId = inject(PLATFORM_ID);
   puedeComprar = this.authService.puedeComprar;
 
   productos = signal<Product[]>([]);
@@ -30,7 +31,11 @@ export class NuestroCafe implements OnInit {
   mensajeAgregadoId: number | null | undefined = null;
 
   ngOnInit(): void {
-    this.cargarProductos();
+    if (isPlatformBrowser(this.platformId)) {
+      this.cargarProductos();
+    } else {
+      this.cargando.set(false);
+    }
   }
 
   cargarProductos(): void {

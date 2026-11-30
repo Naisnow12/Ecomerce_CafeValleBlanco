@@ -2,16 +2,17 @@ import {
   Component,
   OnInit,
   inject,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  PLATFORM_ID
 } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { Product } from '../../../../core/models/product.interface';
-import { ProductService } from '../../../../core/services/product.service';
-import { CarritoService } from '../../../../core/services/carrito.service';
+import { ProductService } from '../../../../core/services/product-service';
+import { CarritoService } from '../../../../core/services/carrito-service';
 import { AuthService } from '../../../../core/services/auth-service';
 import { Router } from '@angular/router';
 
@@ -30,6 +31,7 @@ export class Catalog implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly platformId = inject(PLATFORM_ID);
   puedeComprar = this.authService.puedeComprar;
 
   agregandoId: number | null | undefined = null;
@@ -293,6 +295,13 @@ export class Catalog implements OnInit {
 
   // CARGA DE PRODUCTOS
   ngOnInit(): void {
+    this.listadeproductos = this.fallbackProductos;
+
+    if (!isPlatformBrowser(this.platformId)) {
+      this.cargandoProductos = false;
+      return;
+    }
+
     this.cargandoProductos = true;
 
     this.productService.getProducts().subscribe({
